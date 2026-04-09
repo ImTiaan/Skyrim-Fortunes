@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Seer's Cards — Control</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --parchment: #c9a96e;
+    --parchment-light: #e8d5a3;
+    --parchment-dark: #8b6914;
+    --ink: #1a0f00;
+    --ink-faded: #3d2b0a;
+    --ember: #2b7a52;
+    --ember-glow: #6fc07d;
+    --gold: #e7e1d2;
+    --gold-bright: #f3efe6;
+    --shadow: rgba(0,0,0,0.7);
+    --card-bg: #0a140f;
+    --mtg-green-0: #08160f;
+    --mtg-green-1: #12402b;
+    --mtg-green-2: #2b7a52;
+    --mtg-green-3: #6fc07d;
+    --mtg-paper-0: #e7e1d2;
+    --mtg-paper-1: #d6cfbf;
+  }
+
+  body {
+    background: #0d0700;
+    min-height: 100vh;
+    font-family: 'EB Garamond', serif;
+    color: var(--parchment-light);
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 60% 40% at 50% 100%, rgba(120,50,0,0.4) 0%, transparent 70%),
+      radial-gradient(ellipse 30% 20% at 20% 80%, rgba(100,30,0,0.2) 0%, transparent 60%),
+      radial-gradient(ellipse 30% 20% at 80% 80%, rgba(100,30,0,0.2) 0%, transparent 60%);
+    animation: flicker 4s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes flicker {
+    0% { opacity: 0.7; }
+    33% { opacity: 1; }
+    66% { opacity: 0.85; }
+    100% { opacity: 0.6; }
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .container {
+    position: relative;
+    z-index: 2;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  header {
+    text-align: center;
+    padding: 2.5rem 0 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .title-rune {
+    font-size: 1.5rem;
+    letter-spacing: 0.5em;
+    color: var(--ember);
+    opacity: 0.7;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 0 12px var(--ember);
+    animation: pulse-rune 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-rune {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 0.9; }
+  }
+
+  h1 {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: clamp(1.5rem, 4vw, 2.8rem);
+    color: var(--gold-bright);
+    text-shadow: 0 0 20px rgba(212,160,23,0.5), 0 2px 4px black;
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+
+  .subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--parchment);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  .divider {
+    width: 200px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    margin: 1.5rem auto;
+    position: relative;
+  }
+
+  .divider::before {
+    content: '✦';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--gold);
+    font-size: 0.7rem;
+    background: #0d0700;
+    padding: 0 0.5rem;
+  }
+
+  .query-area {
+    background: rgba(20,10,0,0.8);
+    border: 1px solid rgba(212,160,23,0.25);
+    border-radius: 4px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.5), 0 0 20px rgba(0,0,0,0.5);
+  }
+
+  .query-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  .seeker-name-row {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .input-group {
+    flex: 1;
+    min-width: 180px;
+  }
+
+  input[type="text"], textarea, select {
+    width: 100%;
+    background: rgba(10,5,0,0.8);
+    border: 1px solid rgba(212,160,23,0.3);
+    border-radius: 3px;
+    color: var(--parchment-light);
+    font-family: 'EB Garamond', serif;
+    font-size: 1rem;
+    padding: 0.6rem 0.9rem;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  input[type="text"]:focus, textarea:focus, select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 10px rgba(212,160,23,0.15);
+  }
+
+  select option {
+    background: #1a0d00;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 70px;
+  }
+
+  .spread-select {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+  }
+
+  .spread-btn {
+    flex: 1;
+    min-width: 130px;
+    padding: 0.6rem 0.5rem;
+    background: rgba(10,5,0,0.8);
+    border: 1px solid rgba(212,160,23,0.25);
+    border-radius: 3px;
+    color: var(--parchment);
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: center;
+  }
+
+  .spread-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(212,160,23,0.05);
+  }
+
+  .spread-btn.active {
+    border-color: var(--ember);
+    color: var(--ember-glow);
+    background: rgba(192,57,43,0.1);
+    box-shadow: 0 0 10px rgba(192,57,43,0.15);
+  }
+
+  .draw-btn {
+    display: block;
+    width: 100%;
+    margin-top: 1.25rem;
+    padding: 0.9rem;
+    background: linear-gradient(135deg, rgba(192,57,43,0.3), rgba(150,30,10,0.4));
+    border: 1px solid var(--ember);
+    border-radius: 3px;
+    color: var(--parchment-light);
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 0 15px rgba(192,57,43,0.2);
+  }
+
+  .draw-btn:hover {
+    background: linear-gradient(135deg, rgba(231,76,60,0.4), rgba(192,57,43,0.5));
+    box-shadow: 0 0 25px rgba(231,76,60,0.35);
+    transform: translateY(-1px);
+  }
+
+  .draw-btn:active { transform: translateY(0); }
+
+  .reading-area {
+    display: none;
+  }
+
+  .reading-area.visible {
+    display: block;
+    animation: fadeIn 1s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .seeker-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .seeker-header .reading-for {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    color: var(--parchment-dark);
+    text-transform: uppercase;
+  }
+
+  .seeker-header .seeker-name-display {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 1.4rem;
+    color: var(--gold-bright);
+    text-shadow: 0 0 15px rgba(212,160,23,0.4);
+  }
+
+  .seeker-header .reading-question {
+    font-style: italic;
+    color: var(--parchment);
+    font-size: 1rem;
+    margin-top: 0.3rem;
+    opacity: 0.8;
+  }
+
+  .cards-row {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+
+  .card-slot {
+    flex: 1;
+    min-width: 150px;
+    max-width: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .card-position-label {
+    text-align: center;
+    font-family: 'Cinzel', serif;
+    font-size: 0.88rem;
+    letter-spacing: 0.2em;
+    color: rgba(18,64,43,0.95);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    opacity: 0.98;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 1.1rem;
+    background:
+      linear-gradient(180deg, rgba(243,239,230,0.92), rgba(214,207,191,0.78));
+    border: 1px solid rgba(111,192,125,0.55);
+    border-radius: 10px;
+    box-shadow:
+      0 6px 18px rgba(0,0,0,0.55),
+      0 0 18px rgba(111,192,125,0.10),
+      inset 0 1px 0 rgba(255,255,255,0.35),
+      inset 0 -12px 18px rgba(0,0,0,0.12);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.25);
+    position: relative;
+  }
+
+  .card-position-label::before,
+  .card-position-label::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    transform: translateY(-50%);
+    background:
+      radial-gradient(circle at 30% 30%, rgba(255,255,255,0.35), transparent 55%),
+      linear-gradient(180deg, rgba(231,225,210,0.95), rgba(214,207,191,0.85));
+    border: 1px solid rgba(111,192,125,0.55);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    border-radius: 999px;
+  }
+
+  .card-position-label::before { left: -10px; }
+  .card-position-label::after { right: -10px; }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid rgba(111,192,125,0.42);
+    border-radius: 6px;
+    padding: 0.75rem;
+    text-align: left;
+    box-shadow:
+      0 10px 34px rgba(0,0,0,0.7),
+      0 0 34px rgba(111,192,125,0.10),
+      inset 0 1px 0 rgba(231,225,210,0.16),
+      inset 0 -1px 0 rgba(0,0,0,0.35),
+      inset 0 0 20px rgba(0,0,0,0.6);
+    position: relative;
+    overflow: hidden;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.7), 0 0 18px rgba(111,192,125,0.10);
+  }
+
+  .card.reversed {
+    border-color: rgba(111,192,125,0.42);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 6px; left: 6px; right: 6px; bottom: 6px;
+    border: 1px solid rgba(111,192,125,0.18);
+    border-radius: 4px;
+    background:
+      radial-gradient(circle at 0% 0%, rgba(231,225,210,0.18), transparent 45%),
+      radial-gradient(circle at 100% 0%, rgba(231,225,210,0.18), transparent 45%),
+      radial-gradient(circle at 0% 100%, rgba(231,225,210,0.12), transparent 48%),
+      radial-gradient(circle at 100% 100%, rgba(231,225,210,0.12), transparent 48%);
+    opacity: 0.7;
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+
+  .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+    opacity: 0.42;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+
+  .mtg-namebar, .mtg-typebar {
+    background:
+      linear-gradient(180deg, rgba(111,192,125,0.62), rgba(18,64,43,0.82));
+    border: 1px solid rgba(111,192,125,0.46);
+    border-radius: 4px;
+    padding: 0.35rem 0.55rem;
+    text-align: center;
+    box-shadow:
+      inset 0 1px 0 rgba(231,225,210,0.18),
+      inset 1px 0 0 rgba(0,0,0,0.22),
+      inset -1px 0 0 rgba(0,0,0,0.22),
+      inset 0 -10px 18px rgba(0,0,0,0.35),
+      0 2px 10px rgba(0,0,0,0.35);
+  }
+
+  .mtg-namebar {
+    margin-bottom: 0.55rem;
+  }
+
+  .mtg-typebar {
+    margin-top: 0.55rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .mtg-name, .mtg-type {
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mtg-paper-0);
+    font-size: 0.72rem;
+    line-height: 1.2;
+  }
+
+  .mtg-art {
+    border: 1px solid rgba(111,192,125,0.40);
+    border-radius: 4px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 40% 30%, rgba(111,192,125,0.14), transparent 55%),
+      rgba(0,0,0,0.35);
+    aspect-ratio: 5 / 4;
+    position: relative;
+    box-shadow:
+      inset 0 0 0 1px rgba(0,0,0,0.35),
+      inset 0 0 18px rgba(0,0,0,0.45),
+      0 3px 16px rgba(0,0,0,0.35);
+  }
+
+  .mtg-art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 45%, transparent 52%, rgba(0,0,0,0.55) 100%),
+      linear-gradient(180deg, rgba(231,225,210,0.10), transparent 35%);
+    opacity: 0.65;
+    pointer-events: none;
+  }
+
+  .mtg-art-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .mtg-art-img {
+    filter: contrast(1.05) saturate(1.05);
+  }
+
+  .mtg-art-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    filter: drop-shadow(0 0 12px rgba(111,192,125,0.20));
+  }
+
+  .mtg-textbox {
+    background:
+      linear-gradient(180deg, rgba(231,225,210,0.22), rgba(214,207,191,0.14)),
+      radial-gradient(circle at 30% 20%, rgba(111,192,125,0.14), transparent 60%),
+      rgba(0,0,0,0.28);
+    border: 1px solid rgba(111,192,125,0.38);
+    border-radius: 4px;
+    padding: 0.6rem 0.65rem;
+    min-height: 3.25rem;
+    position: relative;
+    box-shadow:
+      inset 0 1px 0 rgba(231,225,210,0.18),
+      inset 0 -14px 22px rgba(0,0,0,0.28);
+  }
+
+  .mtg-textbox::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.10'/%3E%3C/svg%3E");
+    opacity: 0.35;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+
+  .mtg-keywords {
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--parchment-light);
+    opacity: 0.9;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .card-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    height: 100%;
+  }
+
+  .card.reversed .card-content {
+    transform: rotate(180deg);
+    transform-origin: 50% 50%;
+  }
+
+  .reversed-tag {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--ember);
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  .interpretation {
+    background: rgba(15,8,0,0.9);
+    border: 1px solid rgba(212,160,23,0.2);
+    border-radius: 4px;
+    padding: 1.75rem;
+    margin-top: 0.5rem;
+    position: relative;
+    box-shadow: inset 0 0 40px rgba(0,0,0,0.4);
+  }
+
+  .interpretation::before {
+    content: '◆  THE SEER SPEAKS  ◆';
+    display: block;
+    text-align: center;
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    opacity: 0.6;
+    margin-bottom: 1.25rem;
+  }
+
+  .loading-text {
+    text-align: center;
+    font-style: italic;
+    color: var(--parchment);
+    opacity: 0.6;
+    font-size: 1rem;
+    animation: pulse-rune 2s ease infinite;
+  }
+
+  .interpretation-text {
+    font-size: 1.05rem;
+    line-height: 1.85;
+    color: var(--parchment-light);
+  }
+
+  .interpretation-text p {
+    margin-bottom: 1rem;
+    text-indent: 1.5em;
+  }
+
+  .interpretation-text p:first-child::first-letter {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 2.2rem;
+    color: var(--gold);
+    float: left;
+    line-height: 1;
+    margin-right: 0.15em;
+    text-shadow: 0 0 15px rgba(212,160,23,0.4);
+  }
+
+  .interp-cards {
+    margin: 1.25rem 0 1.1rem;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .interp-card {
+    background: rgba(231,225,210,0.06);
+    border: 1px solid rgba(111,192,125,0.26);
+    border-radius: 6px;
+    padding: 0.9rem 1rem;
+    box-shadow: inset 0 1px 0 rgba(231,225,210,0.12), 0 8px 22px rgba(0,0,0,0.35);
+  }
+
+  .interp-card-title {
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+    color: rgba(231,225,210,0.92);
+    padding: 0.35rem 0.6rem;
+    border-radius: 6px;
+    background: linear-gradient(180deg, rgba(111,192,125,0.55), rgba(18,64,43,0.78));
+    border: 1px solid rgba(111,192,125,0.35);
+    display: inline-block;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -10px 16px rgba(0,0,0,0.25);
+    margin-bottom: 0.55rem;
+  }
+
+  .interp-card-body {
+    margin: 0;
+    text-indent: 0;
+    line-height: 1.65;
+    opacity: 0.95;
+  }
+
+  .copy-section {
+    margin-top: 1.5rem;
+    text-align: center;
+  }
+
+  .copy-btn, .reset-btn {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.6rem 1.5rem;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.25s;
+    margin: 0.25rem;
+  }
+
+  .copy-btn {
+    background: rgba(212,160,23,0.1);
+    border: 1px solid rgba(212,160,23,0.4);
+    color: var(--gold);
+  }
+
+  .copy-btn:hover {
+    background: rgba(212,160,23,0.2);
+    box-shadow: 0 0 10px rgba(212,160,23,0.2);
+  }
+
+  .reset-btn {
+    background: transparent;
+    border: 1px solid rgba(192,57,43,0.3);
+    color: var(--ember);
+  }
+
+  .reset-btn:hover {
+    background: rgba(192,57,43,0.1);
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 3rem;
+    font-size: 0.75rem;
+    color: var(--parchment-dark);
+    font-style: italic;
+    opacity: 0.5;
+    letter-spacing: 0.1em;
+  }
+
+  @media (max-width: 500px) {
+    .card-slot { min-width: 130px; }
+    h1 { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-rune">ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ</div>
+    <h1>The Cards of Nirn</h1>
+    <div class="subtitle">Control Page — Local Ollama Reading</div>
+  </header>
+
+  <div class="divider"></div>
+
+  <div class="query-area">
+    <div class="seeker-name-row">
+      <div class="input-group">
+        <label class="query-label">Seeker's Name</label>
+        <input type="text" id="seekerName" placeholder="Name of the seeker…">
+      </div>
+      <div class="input-group">
+        <label class="query-label">Their Race</label>
+        <select id="seekerRace">
+          <option value="unknown">Unknown</option>
+          <option value="Nord">Nord</option>
+          <option value="Imperial">Imperial</option>
+          <option value="Breton">Breton</option>
+          <option value="Redguard">Redguard</option>
+          <option value="Dunmer">Dunmer (Dark Elf)</option>
+          <option value="Altmer">Altmer (High Elf)</option>
+          <option value="Bosmer">Bosmer (Wood Elf)</option>
+          <option value="Orsimer">Orsimer (Orc)</option>
+          <option value="Argonian">Argonian</option>
+          <option value="Khajiit">Khajiit</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="query-label">Their Question or Concern</label>
+    <textarea id="seekerQuestion" placeholder="What troubles the seeker? What do they seek to know? (Leave empty for a general reading)"></textarea>
+
+    <div class="seeker-name-row" style="margin-top:1rem;">
+      <div class="input-group">
+        <label class="query-label">Groq Model</label>
+        <input type="text" id="ollamaModel" value="llama-3.1-8b-instant" placeholder="e.g. llama-3.1-8b-instant">
+      </div>
+    </div>
+
+    <label class="query-label" style="margin-top:1rem;">Spread</label>
+    <div class="spread-select">
+      <button class="spread-btn active" data-spread="1">Single Card<br><small style="opacity:0.6">A clear omen</small></button>
+      <button class="spread-btn" data-spread="3">Past · Present · Future<br><small style="opacity:0.6">Three cards</small></button>
+      <button class="spread-btn" data-spread="5">The Full Weave<br><small style="opacity:0.6">Five cards</small></button>
+    </div>
+
+    <button class="draw-btn" id="drawBtn">✦ Draw the Cards ✦</button>
+  </div>
+
+  <div class="reading-area" id="readingArea">
+    <div class="seeker-header">
+      <div class="reading-for">A Reading for</div>
+      <div class="seeker-name-display" id="displayName"></div>
+      <div class="reading-question" id="displayQuestion"></div>
+    </div>
+
+    <div class="cards-row" id="cardsRow"></div>
+
+    <div class="interpretation" id="interpretation">
+      <div class="loading-text">The visions gather in smoke and flame…</div>
+    </div>
+
+    <div class="copy-section">
+      <button class="copy-btn" id="copyBtn">Copy Reading</button>
+      <button class="reset-btn" id="resetBtn">New Reading</button>
+    </div>
+  </div>
+
+  <footer>
+    "The stars do not lie. Only those who read them may err." — Seer's Proverb, Province of Skyrim
+  </footer>
+</div>
+
+<script>
+const CARDS = [
+  { name: "The Dragonborn", suit: "Arcana", symbol: "🐉", keywords: "fate, power, destiny's call", upright: "A legendary path unfolds. Power beyond ordinary measure stirs within or around the seeker.", reversed: "Greatness squandered. The seeker avoids a burden they were meant to carry." },
+  { name: "The Moons", suit: "Arcana", symbol: "🌙", keywords: "illusion, mystery, hidden paths", upright: "Not all is as it appears. Hidden truths and secret roads lie ahead — tread carefully.", reversed: "Deception unravels. What was hidden may be cruelly exposed." },
+  { name: "The Warrior", suit: "Arcana", symbol: "⚔️", keywords: "courage, conflict, decisive action", upright: "A trial of strength approaches. Meet it with resolve and the path clears.", reversed: "Aggression without wisdom. Conflict sought where peace would serve better." },
+  { name: "The Wheel of Fate", suit: "Arcana", symbol: "☸️", keywords: "fortune, cycles, turning tides", upright: "Circumstances shift dramatically. What was low rises; what was high may fall.", reversed: "Resistance to change brings stagnation. The wheel turns regardless of will." },
+  { name: "The Tower of Falkreath", suit: "Arcana", symbol: "🏚️", keywords: "upheaval, ruin, sudden change", upright: "Catastrophe approaches — yet from ruin, foundations are cleared for something true.", reversed: "Disaster narrowly avoided, but its lessons go unlearned." },
+  { name: "The Wanderer", suit: "Arcana", symbol: "🧙", keywords: "journey, wisdom, seeking", upright: "The road is the teacher. Wisdom comes only through travel and experience.", reversed: "Aimless wandering. Movement without purpose, wisdom refused." },
+  { name: "The Lovers", suit: "Arcana", symbol: "💫", keywords: "choice, bonds, alignment", upright: "A profound choice must be made. Bonds — of love, loyalty, or cause — define the path forward.", reversed: "Misalignment. Values betray the heart's true wish." },
+  { name: "The Thalmor", suit: "Arcana", symbol: "👁️", keywords: "authority, judgment, cold law", upright: "A powerful institution or authority bears upon the seeker's situation.", reversed: "Tyranny unchecked. Beware those who cloak cruelty in law." },
+  { name: "The Hermit", suit: "Arcana", symbol: "🕯️", keywords: "solitude, reflection, inner truth", upright: "The answer lies inward. Solitude and honest reflection reveal what crowds conceal.", reversed: "Isolation becomes a prison. Wisdom withheld from those who need it." },
+  { name: "The Star", suit: "Arcana", symbol: "⭐", keywords: "hope, renewal, distant light", upright: "Even in darkness, a guiding light persists. Hope is not yet extinguished.", reversed: "Hope deferred. Cynicism prevents the seeker from reaching toward their star." },
+  { name: "Alduin's Shadow", suit: "Arcana", symbol: "💀", keywords: "endings, transformation, the world-eater", upright: "Something must end. This is not only loss — endings make space for what must come.", reversed: "Clinging to what is already dead. Transformation resisted at great cost." },
+  { name: "The Jarl's Throne", suit: "Arcana", symbol: "👑", keywords: "leadership, responsibility, governance", upright: "Authority and responsibility are offered or demanded. Governance of one's own life is the first throne.", reversed: "Power abused or squandered. The crown sits on an unworthy head." },
+  { name: "The High Hrothgar", suit: "Arcana", symbol: "🏔️", keywords: "mastery, discipline, the long climb", upright: "True mastery requires the long ascent. There are no shortcuts up the Throat of the World.", reversed: "Pride in half-learning. The seeker mistakes the foothills for the summit." },
+  { name: "Ace of Swords", suit: "Swords", symbol: "🗡️", keywords: "clarity, truth, new understanding", upright: "The fog lifts. A sharp, undeniable truth cuts through confusion.", reversed: "A lie believed. Dangerous clarity in service of a wrong cause." },
+  { name: "Two of Swords", suit: "Swords", symbol: "⚖️", keywords: "stalemate, difficult choice, avoidance", upright: "Two paths, both sharp. The seeker delays a painful but necessary decision.", reversed: "False peace. Ignoring a conflict does not make it retreat." },
+  { name: "Three of Swords", suit: "Swords", symbol: "💔", keywords: "grief, betrayal, heartbreak", upright: "Pain is present and real. Grief must be felt before it can be released.", reversed: "Clinging to old wounds. Sorrow nursed long past its purpose." },
+  { name: "Five of Swords", suit: "Swords", symbol: "🔱", keywords: "conflict, hollow victory, cost of winning", upright: "A victory gained — but at what cost? Not all battles worth winning.", reversed: "Defeat teaches more than this empty triumph would have." },
+  { name: "Seven of Swords", suit: "Swords", symbol: "🎭", keywords: "deception, stealth, unseen moves", upright: "Cunning is required. Not all victories come from the front gate.", reversed: "Deceit discovered. The clever plan unravels in plain sight." },
+  { name: "Knight of Swords", suit: "Swords", symbol: "🏇", keywords: "urgency, ambition, reckless action", upright: "Fast movement and decisive action. The moment demands boldness — act.", reversed: "Recklessness masquerading as courage. Haste wastes what patience would preserve." },
+  { name: "Queen of Swords", suit: "Swords", symbol: "🗺️", keywords: "intellect, independence, clear judgment", upright: "Reason and experience guide well. Cut sentiment from the calculus.", reversed: "Cold to the point of cruelty. Wisdom without compassion becomes a weapon against oneself." },
+  { name: "Ace of Flames", suit: "Flames", symbol: "🔥", keywords: "inspiration, new fire, raw potential", upright: "A spark of something great. The flame of a new venture or passion ignites.", reversed: "Potential squandered. The fire flickered and was not fed." },
+  { name: "Three of Flames", suit: "Flames", symbol: "🌅", keywords: "expansion, foresight, early rewards", upright: "The first effort bears fruit. Look to distant horizons — there is further to go and reason to go.", reversed: "Short-sightedness limits a larger destiny. The seeker turns back too soon." },
+  { name: "Five of Flames", suit: "Flames", symbol: "⚡", keywords: "competition, chaos, disagreement", upright: "Many forces pull in different directions. Conflict, though draining, sharpens resolve.", reversed: "Conflict avoided at the cost of growth. The seeker runs from necessary friction." },
+  { name: "Eight of Flames", suit: "Flames", symbol: "💨", keywords: "speed, swift change, rapid movement", upright: "Events move quickly now. There is little time to deliberate — act on what is known.", reversed: "Delays, missed messages, poor timing. The momentum scatters." },
+  { name: "Page of Flames", suit: "Flames", symbol: "🪄", keywords: "enthusiasm, discovery, free spirit", upright: "A new enthusiasm arrives. The energy of a beginner's mind opens unexpected doors.", reversed: "Scattered energy. Excitement without follow-through leads nowhere." },
+  { name: "King of Flames", suit: "Flames", symbol: "🦁", keywords: "mastery, boldness, natural leadership", upright: "Charisma and vision command respect. Bold leadership shapes what lesser men merely inherit.", reversed: "Arrogance burns bridges. The tyrant who mistakes fear for loyalty." },
+  { name: "Ace of Coins", suit: "Coins", symbol: "🪙", keywords: "new wealth, opportunity, material seed", upright: "A genuine opportunity for material gain or security appears. Do not let it pass.", reversed: "A promising venture proves hollow. False gold." },
+  { name: "Four of Coins", suit: "Coins", symbol: "🏛️", keywords: "security, possession, hoarding", upright: "What has been gathered is protected. Security is wise — but closed fists cannot receive.", reversed: "Miserliness becomes its own prison. Clinging to what should flow freely." },
+  { name: "Six of Coins", suit: "Coins", symbol: "⚖️", keywords: "generosity, debt, exchange", upright: "Giving and receiving are in balance. A debt honoured or a gift wisely made.", reversed: "Strings attached to generosity. The gift is also a chain." },
+  { name: "Eight of Coins", suit: "Coins", symbol: "🔨", keywords: "craft, diligence, skill-building", upright: "Mastery comes through repetition and honest work. The craft rewards those who stay.", reversed: "Labour without learning. The motions performed but the lesson missed." },
+  { name: "Ten of Coins", suit: "Coins", symbol: "🏰", keywords: "legacy, abundance, long-term security", upright: "The seeds of many seasons bear a great harvest. What is built now lasts beyond the builder.", reversed: "Fleeting riches. The legacy squandered or the family torn from within." },
+  { name: "King of Coins", suit: "Coins", symbol: "💼", keywords: "wealth, pragmatism, material mastery", upright: "Worldly success through patience and practical wisdom. The patient merchant prevails.", reversed: "Greed corrupts competence. Wealth hoarded becomes its own rot." },
+  { name: "Ace of Roots", suit: "Roots", symbol: "🌱", keywords: "new feeling, emotional beginning, intuition", upright: "A new emotional current stirs. Something genuine is offered — receive it openly.", reversed: "Emotional numbness, or a feeling that cannot be trusted." },
+  { name: "Two of Roots", suit: "Roots", symbol: "🤝", keywords: "partnership, mutual respect, bond", upright: "A true connection — in love, friendship, or alliance — is formed or deepened.", reversed: "An imbalanced bond. One gives what the other cannot return." },
+  { name: "Six of Roots", suit: "Roots", symbol: "🌺", keywords: "memory, nostalgia, innocence", upright: "The past offers comfort and useful memory. Look to where you came from for what you've forgotten.", reversed: "Living in the past. Nostalgia blinds the seeker to what stands before them." },
+  { name: "Nine of Roots", suit: "Roots", symbol: "✨", keywords: "contentment, wishes fulfilled, inner peace", upright: "A state of genuine satisfaction is within reach — or already present, unrecognized.", reversed: "Satisfaction sought in wrong places. The wish granted, but the wish itself was mistaken." },
+  { name: "Ten of Roots", suit: "Roots", symbol: "🕊️", keywords: "joy, harmony, fulfilment", upright: "Lasting happiness through genuine connection. Not the flash of fortune — the warmth of belonging.", reversed: "Surface happiness, hollow within. The family portrait hides the fracture." },
+  { name: "Page of Roots", suit: "Roots", symbol: "🐟", keywords: "sensitivity, intuition, creative message", upright: "An intuitive message arrives — perhaps from an unlikely source. Listen beneath the words.", reversed: "Emotional immaturity. Feelings undeveloped or weaponised." }
+];
+
+const SPREAD_POSITIONS = {
+  1: ["The Omen"],
+  3: ["The Past", "The Present", "What May Come"],
+  5: ["The Root", "The Challenge", "The Hidden", "What to Seek", "The Outcome"],
+};
+
+let selectedSpread = 1;
+
+document.querySelectorAll('.spread-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.spread-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedSpread = parseInt(btn.dataset.spread);
+  });
+});
+
+document.getElementById('drawBtn').addEventListener('click', doReading);
+document.getElementById('resetBtn').addEventListener('click', reset);
+document.getElementById('copyBtn').addEventListener('click', copyReading);
+
+function drawCards(n) {
+  const shuffled = [...CARDS].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, n).map(c => ({
+    ...c,
+    image: getCardImagePath(c),
+    isReversed: Math.random() < 0.3
+  }));
+}
+
+function slugifyForFileName(value) {
+  return String(value)
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+}
+
+function getCardImagePath(card) {
+  const suit = String(card.suit || '').toLowerCase();
+  const prefix = suit === 'arcana' ? 'arcana' : suit;
+  const name = slugifyForFileName(card.name || '');
+  return `/img/${prefix}_${name}.jpg`;
+}
+
+function renderCards(cards, positions) {
+  const row = document.getElementById('cardsRow');
+  row.innerHTML = '';
+  cards.forEach((card, i) => {
+    const slot = document.createElement('div');
+    slot.className = 'card-slot';
+
+    const label = document.createElement('div');
+    label.className = 'card-position-label';
+    label.textContent = positions[i];
+
+    const cardEl = document.createElement('div');
+    cardEl.className = 'card' + (card.isReversed ? ' reversed' : '');
+    const imgSrc = card.image || getCardImagePath(card);
+    cardEl.innerHTML = `
+      <div class="card-content">
+        <div class="mtg-namebar"><div class="mtg-name">${card.name}</div></div>
+        <div class="mtg-art">
+          <img class="mtg-art-img" src="${imgSrc}" alt="">
+          <div class="mtg-art-fallback">${card.symbol}</div>
+        </div>
+        <div class="mtg-typebar"><div class="mtg-type">${card.suit}</div></div>
+        <div class="mtg-textbox">
+          <div class="mtg-keywords">${card.keywords}</div>
+        </div>
+      </div>
+    `;
+    const img = cardEl.querySelector('.mtg-art-img');
+    const fallback = cardEl.querySelector('.mtg-art-fallback');
+    img.addEventListener('error', () => { img.remove(); });
+    img.addEventListener('load', () => { fallback.style.display = 'none'; });
+
+    slot.appendChild(label);
+    slot.appendChild(cardEl);
+    row.appendChild(slot);
+  });
+}
+
+function buildPrompt(cards, positions, seekerName, seekerRace, question, spread) {
+  const cardDesc = cards.map((c, i) =>
+    `${positions[i]}: "${c.name}" (${c.suit}) — ${c.isReversed ? 'Reversed: ' + c.reversed : 'Upright: ' + c.upright}`
+  ).join('\n');
+
+  const labels = positions.map(p => String(p));
+  const spreadName = spread === 1
+    ? 'Single Card Omen'
+    : spread === 3
+      ? 'Past · Present · Future'
+      : 'The Full Weave';
+
+  return `You are an ancient seer and fortune card reader in the world of Skyrim (The Elder Scrolls). You speak in a mystical, archaic, slightly theatrical tone — like a genuine Elder Scrolls NPC who reads fates. Keep it immersive and lore-appropriate for Skyrim.
+
+Lore constraints:
+- Do not mention temporal magic, time manipulation, CHIM, the Godhead, Ithela, or learning the Thu'um.
+- Do not claim the seeker has visited a Daedric realm.
+- You may reference the Daedra only as distant tales or by name; keep it as common knowledge, not first-hand detail.
+
+Seeker: ${seekerName || 'the seeker'} (${seekerRace || 'unknown race'})
+Their question: ${question || 'a general reading of their fate'}
+
+Reading type: ${spreadName} (${spread}-card spread)
+
+Cards drawn:
+${cardDesc}
+
+Output format: Return ONLY valid JSON. Do not include markdown. Do not include commentary.
+The JSON must match this exact schema:
+{
+  "invocation": "string",
+  "interpretations": { "Position Label": "string" },
+  "prophecy": "string"
+}
+
+Rules:
+- "invocation" must be 2-4 sentences about fate and the turning of the cards. Do not describe any physical location, room, building, candles, firelight, weather, or surroundings.
+- "interpretations" must contain ONLY these keys, exactly as written, and no others: ${labels.map(l => `"${l}"`).join(', ')}.
+- Each interpretation string must be 2-4 sentences and must explicitly address the card in that position label.
+- "prophecy" must be a single sentence closing line.
+
+Do not use modern language or mention Tarot by name. Reference the cards as "this card", "the ${cards[0].name}", and so on.`;
+}
+
+async function getInterpretation(payload) {
+  const response = await fetch("/api/reading", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+
+  const data = await response.json().catch(() => null);
+  const isLocal = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
+  const fallback = "The visions are clouded. The cards speak, but their words are lost in smoke.";
+
+  if (!response.ok) {
+    if (isLocal && data?.error) return `${fallback}\n\n${data.error}`;
+    return fallback;
+  }
+
+  if (data?.text) {
+    if (isLocal && data?.error) return `${data.text}\n\n${data.error}`;
+    return data.text;
+  }
+
+  if (isLocal && data?.error) return `${fallback}\n\n${data.error}`;
+  return fallback;
+}
+
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function extractCardLines(text, labels) {
+  const labelSet = new Set(labels);
+  const rawLines = String(text).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const lines = rawLines.filter(line => {
+    const match = line.match(/^(.+?)\s*[—:-]\s*/);
+    if (!match) return false;
+    return labelSet.has(match[1].trim());
+  });
+  if (lines.length) return lines;
+
+  const blob = String(text).replace(/\s+/g, ' ').trim();
+  if (!blob) return [];
+
+  const pattern = labels.map(escapeRegExp).join('|');
+  const re = new RegExp(`\\b(${pattern})\\s*[—:-]\\s*`, 'g');
+  const hits = [];
+  let m;
+  while ((m = re.exec(blob)) !== null) hits.push({ label: m[1], index: m.index, end: re.lastIndex });
+  if (!hits.length) return [];
+
+  const out = [];
+  for (let i = 0; i < hits.length; i++) {
+    const start = hits[i].index;
+    const next = i + 1 < hits.length ? hits[i + 1].index : blob.length;
+    out.push(blob.slice(start, next).trim());
+  }
+  return out;
+}
+
+function formatInterpretationHtml(text, labels) {
+  const raw = String(text || '').trim();
+  const tryJson = raw.startsWith('{') && raw.endsWith('}');
+  if (tryJson) {
+    try {
+      const obj = JSON.parse(raw);
+      const invocation = typeof obj?.invocation === 'string' ? obj.invocation.trim() : '';
+      const prophecy = typeof obj?.prophecy === 'string' ? obj.prophecy.trim() : '';
+      const interpretations = obj?.interpretations && typeof obj.interpretations === 'object' ? obj.interpretations : null;
+
+      const cards = interpretations
+        ? labels.map(label => {
+            const body = typeof interpretations[label] === 'string' ? interpretations[label].trim() : '';
+            if (!body) return '';
+            return `<div class="interp-card"><div class="interp-card-title">${escapeHtml(label)}</div><p class="interp-card-body">${escapeHtml(body)}</p></div>`;
+          }).filter(Boolean).join('')
+        : '';
+
+      const cardsHtml = cards ? `<div class="interp-cards">${cards}</div>` : '';
+      const invHtml = invocation ? `<p>${escapeHtml(invocation)}</p>` : '';
+      const proHtml = prophecy ? `<p>${escapeHtml(prophecy)}</p>` : '';
+      return `<div class="interpretation-text">${invHtml}${cardsHtml}${proHtml}</div>`;
+    } catch (_) {}
+  }
+  const parts = raw.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+
+  const paragraph1 = parts[0] || '';
+  const paragraph3 = parts.length >= 3 ? parts[parts.length - 1] : '';
+  const middle = parts.length >= 2 ? parts.slice(1, -1).join('\n\n') : '';
+
+  const cardLines = extractCardLines(middle, labels);
+  const cardsHtml = cardLines.length
+    ? `<div class="interp-cards">${cardLines.map(line => {
+        const match = line.match(/^(.+?)\s*[—:-]\s*(.*)$/);
+        const title = match ? match[1].trim() : '';
+        const body = match ? match[2].trim() : line;
+        return `<div class="interp-card"><div class="interp-card-title">${escapeHtml(title || '')}</div><p class="interp-card-body">${escapeHtml(body)}</p></div>`;
+      }).join('')}</div>`
+    : `<p>${escapeHtml(middle)}</p>`;
+
+  const p1Html = paragraph1 ? `<p>${escapeHtml(paragraph1)}</p>` : '';
+  const p3Html = paragraph3 ? `<p>${escapeHtml(paragraph3)}</p>` : '';
+
+  return `<div class="interpretation-text">${p1Html}${cardsHtml}${p3Html}</div>`;
+}
+
+async function doReading() {
+  const seekerName = document.getElementById('seekerName').value.trim();
+  const seekerRace = document.getElementById('seekerRace').value;
+  const question = document.getElementById('seekerQuestion').value.trim();
+  const ollamaModel = document.getElementById('ollamaModel').value.trim() || 'llama-3.1-8b-instant';
+  const positions = SPREAD_POSITIONS[selectedSpread];
+  const cards = drawCards(selectedSpread);
+  const readingId = Date.now();
+  const prompt = buildPrompt(cards, positions, seekerName, seekerRace, question, selectedSpread);
+
+  document.getElementById('readingArea').classList.add('visible');
+  document.getElementById('displayName').textContent = seekerName || 'The Seeker';
+  document.getElementById('displayQuestion').textContent = question ? `"${question}"` : 'A general reading';
+
+  renderCards(cards, positions);
+
+  const interp = document.getElementById('interpretation');
+  interp.innerHTML = '<div class="loading-text">The visions gather in smoke and flame…</div>';
+  document.getElementById('readingArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const text = await getInterpretation({
+    readingId,
+    seekerName,
+    seekerRace,
+    question,
+    spread: selectedSpread,
+    positions,
+    cards,
+    prompt,
+    model: ollamaModel
+  });
+
+  interp.innerHTML = formatInterpretationHtml(text, positions);
+}
+
+function reset() {
+  try {
+    const sent = navigator.sendBeacon?.("/api/reset");
+    if (!sent) {
+      fetch("/api/reset", { method: "POST", keepalive: true }).catch(() => {});
+    }
+  } catch (_) {
+    fetch("/api/reset", { method: "POST", keepalive: true }).catch(() => {});
+  }
+  document.getElementById('readingArea').classList.remove('visible');
+  document.getElementById('seekerName').value = '';
+  document.getElementById('seekerQuestion').value = '';
+  document.getElementById('seekerRace').value = 'unknown';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function copyReading() {
+  const name = document.getElementById('displayName').textContent;
+  const question = document.getElementById('displayQuestion').textContent;
+  const interpEl = document.querySelector('.interpretation-text');
+  if (!interpEl) return;
+
+  const cardSlots = document.querySelectorAll('.card-slot');
+  let cardText = '';
+  cardSlots.forEach(slot => {
+    const pos = slot.querySelector('.card-position-label')?.textContent || '';
+    const cardName = slot.querySelector('.card-name')?.textContent || '';
+    const reversed = slot.querySelector('.reversed-tag') ? ' (Reversed)' : '';
+    cardText += `${pos}: ${cardName}${reversed}\n`;
+  });
+
+  const text = `=== FORTUNE READING: ${name} ===\n${question}\n\nCARDS:\n${cardText}\nREADING:\n${interpEl.innerText}`;
+
+  try {
+    await navigator.clipboard.writeText(text);
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = 'Copy Reading'; }, 2000);
+  } catch(e) {
+    alert('Could not copy — try selecting the text manually.');
+  }
+}
+</script>
+</body>
+</html>

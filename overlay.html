@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Seer's Cards — Overlay</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --parchment: #c9a96e;
+    --parchment-light: #e8d5a3;
+    --parchment-dark: #8b6914;
+    --ember: #2b7a52;
+    --ember-glow: #6fc07d;
+    --gold: #e7e1d2;
+    --gold-bright: #f3efe6;
+    --card-bg: #0a140f;
+    --mtg-green-0: #08160f;
+    --mtg-green-1: #12402b;
+    --mtg-green-2: #2b7a52;
+    --mtg-green-3: #6fc07d;
+    --mtg-paper-0: #e7e1d2;
+    --mtg-paper-1: #d6cfbf;
+  }
+
+  html, body {
+    background: transparent;
+    font-family: 'EB Garamond', serif;
+    overflow: hidden;
+  }
+
+  body {
+    color: var(--parchment-light);
+  }
+
+  .container {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    pointer-events: none;
+    position: relative;
+  }
+
+  .cards-row {
+    display: flex;
+    gap: clamp(0.7rem, 1.2vw, 1.2rem);
+    justify-content: center;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    max-width: calc(100vw - 2.5rem);
+    max-height: calc(100vh - 2.5rem);
+    position: relative;
+    z-index: 2;
+    opacity: 1;
+    transition: opacity 3.5s ease;
+  }
+
+  .cards-row.fade-out {
+    opacity: 0;
+  }
+
+  .card-slot {
+    width: min(clamp(280px, 18vw, 420px), calc((100vh - 5rem) * 0.75));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .card-position-label {
+    text-align: center;
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.82rem, 1.2vh, 1.05rem);
+    letter-spacing: 0.2em;
+    color: rgba(18,64,43,0.95);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    opacity: 0.98;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(0.35rem, 0.9vh, 0.6rem) clamp(0.8rem, 1.6vh, 1.2rem);
+    background:
+      linear-gradient(180deg, rgba(243,239,230,0.92), rgba(214,207,191,0.78));
+    border: 1px solid rgba(111,192,125,0.55);
+    border-radius: 10px;
+    box-shadow:
+      0 6px 18px rgba(0,0,0,0.55),
+      0 0 18px rgba(111,192,125,0.10),
+      inset 0 1px 0 rgba(255,255,255,0.35),
+      inset 0 -12px 18px rgba(0,0,0,0.12);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.25);
+    position: relative;
+  }
+
+  .card-position-label::before,
+  .card-position-label::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    transform: translateY(-50%);
+    background:
+      radial-gradient(circle at 30% 30%, rgba(255,255,255,0.35), transparent 55%),
+      linear-gradient(180deg, rgba(231,225,210,0.95), rgba(214,207,191,0.85));
+    border: 1px solid rgba(111,192,125,0.55);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    border-radius: 999px;
+  }
+
+  .card-position-label::before { left: -10px; }
+  .card-position-label::after { right: -10px; }
+
+  .card {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    perspective: 1000px;
+  }
+
+  .card-inner {
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 1800ms cubic-bezier(.2,.8,.2,1);
+    position: relative;
+  }
+
+  .card.revealed .card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .card.reversed .card-inner {
+    transform: rotateZ(180deg);
+  }
+
+  .card.reversed.revealed .card-inner {
+    transform: rotateY(180deg) rotateZ(180deg);
+  }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid rgba(111,192,125,0.42);
+    box-shadow:
+      0 10px 34px rgba(0,0,0,0.7),
+      0 0 34px rgba(111,192,125,0.10),
+      inset 0 1px 0 rgba(231,225,210,0.16),
+      inset 0 -1px 0 rgba(0,0,0,0.35),
+      inset 0 0 20px rgba(0,0,0,0.6);
+  }
+
+  .card-face::before {
+    content: '';
+    position: absolute;
+    top: 6px; left: 6px; right: 6px; bottom: 6px;
+    border: 1px solid rgba(111,192,125,0.18);
+    border-radius: 4px;
+    background:
+      radial-gradient(circle at 0% 0%, rgba(231,225,210,0.18), transparent 45%),
+      radial-gradient(circle at 100% 0%, rgba(231,225,210,0.18), transparent 45%),
+      radial-gradient(circle at 0% 100%, rgba(231,225,210,0.12), transparent 48%),
+      radial-gradient(circle at 100% 100%, rgba(231,225,210,0.12), transparent 48%);
+    opacity: 0.7;
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+
+  .card-front {
+    background:
+      radial-gradient(circle at 35% 20%, rgba(111,192,125,0.22), transparent 55%),
+      radial-gradient(circle at 70% 85%, rgba(43,122,82,0.18), transparent 60%),
+      linear-gradient(180deg, rgba(232,213,163,0.06), rgba(0,0,0,0.15)),
+      var(--card-bg);
+    padding: clamp(0.7rem, 1.2vh, 1.15rem);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: clamp(0.45rem, 0.9vh, 0.85rem);
+    transform: rotateY(180deg);
+  }
+
+  .card-front::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+    opacity: 0.42;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+
+  .card-back {
+    background:
+      radial-gradient(circle at 30% 20%, rgba(111,192,125,0.14), transparent 55%),
+      radial-gradient(circle at 70% 80%, rgba(43,122,82,0.12), transparent 55%),
+      linear-gradient(135deg, rgba(8,22,15,0.92), rgba(10,20,15,0.96));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .back-sigil {
+    font-family: 'Cinzel Decorative', cursive;
+    color: rgba(231,225,210,0.90);
+    text-shadow: 0 0 18px rgba(111,192,125,0.18);
+    letter-spacing: 0.18em;
+    font-size: 1.2rem;
+    text-align: center;
+    padding: 0 1rem;
+  }
+
+  .card.reversed .card-face {
+    border-color: rgba(111,192,125,0.42);
+  }
+
+  .mtg-namebar, .mtg-typebar {
+    background:
+      linear-gradient(180deg, rgba(111,192,125,0.62), rgba(18,64,43,0.82));
+    border: 1px solid rgba(111,192,125,0.46);
+    border-radius: 4px;
+    padding: clamp(0.35rem, 0.7vh, 0.55rem) clamp(0.45rem, 0.9vh, 0.75rem);
+    text-align: center;
+    box-shadow:
+      inset 0 1px 0 rgba(231,225,210,0.18),
+      inset 1px 0 0 rgba(0,0,0,0.22),
+      inset -1px 0 0 rgba(0,0,0,0.22),
+      inset 0 -10px 18px rgba(0,0,0,0.35),
+      0 2px 10px rgba(0,0,0,0.35);
+  }
+
+  .mtg-name, .mtg-type {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.85rem, 1.25vh, 1.2rem);
+    letter-spacing: 0.12em;
+    color: var(--gold-bright);
+    text-transform: uppercase;
+    line-height: 1.3;
+  }
+
+  .mtg-art {
+    border: 1px solid rgba(111,192,125,0.40);
+    border-radius: 4px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 40% 30%, rgba(111,192,125,0.14), transparent 55%),
+      rgba(0,0,0,0.35);
+    aspect-ratio: 5 / 4;
+    position: relative;
+    box-shadow:
+      inset 0 0 0 1px rgba(0,0,0,0.35),
+      inset 0 0 18px rgba(0,0,0,0.45),
+      0 3px 16px rgba(0,0,0,0.35);
+  }
+
+  .mtg-art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 45%, transparent 52%, rgba(0,0,0,0.55) 100%),
+      linear-gradient(180deg, rgba(231,225,210,0.10), transparent 35%);
+    opacity: 0.65;
+    pointer-events: none;
+  }
+
+  .mtg-art-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .mtg-art-img {
+    filter: contrast(1.05) saturate(1.05);
+  }
+
+  .mtg-art-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(5rem, 9.2vh, 8.8rem);
+    line-height: 1;
+    filter: drop-shadow(0 0 12px rgba(111,192,125,0.20));
+  }
+
+  .mtg-textbox {
+    background:
+      linear-gradient(180deg, rgba(231,225,210,0.22), rgba(214,207,191,0.14)),
+      radial-gradient(circle at 30% 20%, rgba(111,192,125,0.14), transparent 60%),
+      rgba(0,0,0,0.28);
+    border: 1px solid rgba(111,192,125,0.38);
+    border-radius: 4px;
+    padding: clamp(0.6rem, 1.05vh, 0.95rem) clamp(0.55rem, 1vh, 0.85rem);
+    min-height: 3.2rem;
+    position: relative;
+    box-shadow:
+      inset 0 1px 0 rgba(231,225,210,0.18),
+      inset 0 -14px 22px rgba(0,0,0,0.28);
+  }
+
+  .mtg-textbox::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.10'/%3E%3C/svg%3E");
+    opacity: 0.35;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+
+  .mtg-keywords {
+    font-size: clamp(0.95rem, 1.3vh, 1.15rem);
+    font-style: italic;
+    color: var(--parchment);
+    opacity: 0.92;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .reversed-tag {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--ember);
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .shuffle-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+  }
+
+  .shuffle-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .shuffle-text {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--mtg-paper-0);
+    opacity: 0.85;
+    text-shadow: 0 2px 16px rgba(0,0,0,0.8);
+  }
+
+  .deck {
+    width: min(clamp(240px, 18vw, 360px), calc((100vh - 6rem) * 0.75));
+    aspect-ratio: 3 / 4;
+    position: relative;
+  }
+
+  .deck-card {
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid rgba(111,192,125,0.36);
+    box-shadow: 0 10px 34px rgba(0,0,0,0.65), inset 0 0 18px rgba(0,0,0,0.5);
+    background:
+      radial-gradient(circle at 30% 20%, rgba(111,192,125,0.14), transparent 55%),
+      radial-gradient(circle at 70% 80%, rgba(43,122,82,0.12), transparent 55%),
+      linear-gradient(135deg, rgba(8,22,15,0.92), rgba(10,20,15,0.96));
+    transform-origin: 50% 60%;
+  }
+
+  .deck-card::before {
+    content: '';
+    position: absolute;
+    top: 6px; left: 6px; right: 6px; bottom: 6px;
+    border: 1px solid rgba(111,192,125,0.16);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  .deck-card .back-sigil {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 1rem;
+    opacity: 0.9;
+  }
+
+  .shuffle-stage.active .deck-card-1 {
+    animation: shuffleA 2.8s ease-in-out infinite;
+  }
+
+  .shuffle-stage.active .deck-card-2 {
+    animation: shuffleB 3.1s ease-in-out infinite;
+  }
+
+  .shuffle-stage.active .deck-card-3 {
+    animation: shuffleC 2.9s ease-in-out infinite;
+  }
+
+  @keyframes shuffleA {
+    0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 0.9; }
+    25% { transform: translate(-26px, -12px) rotate(-7deg) scale(1.02); opacity: 1; }
+    50% { transform: translate(18px, 10px) rotate(6deg) scale(0.98); opacity: 0.95; }
+    75% { transform: translate(-14px, 16px) rotate(-4deg) scale(1.01); opacity: 1; }
+    100% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 0.9; }
+  }
+
+  @keyframes shuffleB {
+    0% { transform: translate(10px, 6px) rotate(2deg) scale(0.99); opacity: 0.8; }
+    25% { transform: translate(26px, -18px) rotate(9deg) scale(1.01); opacity: 0.95; }
+    50% { transform: translate(-20px, 12px) rotate(-6deg) scale(1.03); opacity: 1; }
+    75% { transform: translate(14px, 20px) rotate(5deg) scale(0.98); opacity: 0.92; }
+    100% { transform: translate(10px, 6px) rotate(2deg) scale(0.99); opacity: 0.8; }
+  }
+
+  @keyframes shuffleC {
+    0% { transform: translate(-10px, 10px) rotate(-3deg) scale(1.01); opacity: 0.75; }
+    25% { transform: translate(-22px, 18px) rotate(-10deg) scale(0.98); opacity: 0.9; }
+    50% { transform: translate(24px, -10px) rotate(7deg) scale(1.02); opacity: 0.98; }
+    75% { transform: translate(-18px, -16px) rotate(-6deg) scale(1.01); opacity: 1; }
+    100% { transform: translate(-10px, 10px) rotate(-3deg) scale(1.01); opacity: 0.75; }
+  }
+
+  @media (max-width: 1100px) {
+    .card-slot { width: clamp(220px, 18vw, 320px); }
+  }
+
+  @media (max-width: 950px) {
+    .card-slot { width: clamp(200px, 42vw, 320px); }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="shuffle-stage hidden" id="shuffleStage">
+      <div class="shuffle-wrap">
+        <div class="deck">
+          <div class="deck-card deck-card-3"><div class="back-sigil">FORTUNE OF NIRN</div></div>
+          <div class="deck-card deck-card-2"><div class="back-sigil">FORTUNE OF NIRN</div></div>
+          <div class="deck-card deck-card-1"><div class="back-sigil">FORTUNE OF NIRN</div></div>
+        </div>
+        <div class="shuffle-text">The deck is stirred…</div>
+      </div>
+    </div>
+    <div class="cards-row hidden" id="cardsRow"></div>
+  </div>
+
+<script>
+let lastReadingId = null;
+let pendingTimers = [];
+
+const SHUFFLE_MS = 10000;
+const FLIP_MS_PER_CARD = 3000;
+const FADE_AFTER_FINAL_FLIP_MS = 60000;
+const FADE_DURATION_MS = 3500;
+
+function clearOverlay() {
+  for (const id of pendingTimers) clearTimeout(id);
+  pendingTimers = [];
+  const row = document.getElementById('cardsRow');
+  row.innerHTML = '';
+  row.classList.add('hidden');
+  const shuffleStage = document.getElementById('shuffleStage');
+  shuffleStage.classList.remove('active');
+  shuffleStage.classList.add('hidden');
+  lastReadingId = null;
+}
+
+function slugifyForFileName(value) {
+  return String(value)
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+}
+
+function getCardImagePath(card) {
+  const suit = String(card.suit || '').toLowerCase();
+  const prefix = suit === 'arcana' ? 'arcana' : suit;
+  const name = slugifyForFileName(card.name || '');
+  return `/img/${prefix}_${name}.jpg`;
+}
+
+function renderCards(cards, positions) {
+  const row = document.getElementById('cardsRow');
+  row.classList.remove('fade-out');
+  row.classList.remove('hidden');
+  row.innerHTML = '';
+
+  cards.forEach((card, i) => {
+    const slot = document.createElement('div');
+    slot.className = 'card-slot';
+
+    const label = document.createElement('div');
+    label.className = 'card-position-label';
+    label.textContent = positions?.[i] || '';
+
+    const cardEl = document.createElement('div');
+    cardEl.className = 'card' + (card.isReversed ? ' reversed' : '');
+    const imgSrc = card.image || getCardImagePath(card);
+    cardEl.innerHTML = `
+      <div class="card-inner">
+        <div class="card-face card-back">
+          <div class="back-sigil">FORTUNE OF NIRN</div>
+        </div>
+        <div class="card-face card-front">
+          <div class="mtg-namebar"><div class="mtg-name">${card.name}</div></div>
+          <div class="mtg-art">
+            <img class="mtg-art-img" src="${imgSrc}" alt="">
+            <div class="mtg-art-fallback">${card.symbol}</div>
+          </div>
+          <div class="mtg-typebar"><div class="mtg-type">${card.suit}</div></div>
+          <div class="mtg-textbox"><div class="mtg-keywords">${card.keywords}</div></div>
+          <div style="height:0.9rem;"></div>
+        </div>
+      </div>
+    `;
+    const img = cardEl.querySelector('.mtg-art-img');
+    const fallback = cardEl.querySelector('.mtg-art-fallback');
+    img.addEventListener('error', () => { img.remove(); });
+    img.addEventListener('load', () => { fallback.style.display = 'none'; });
+
+    slot.appendChild(label);
+    slot.appendChild(cardEl);
+    row.appendChild(slot);
+  });
+}
+
+function fadeCardsAway(readingId) {
+  const row = document.getElementById('cardsRow');
+  if (lastReadingId !== readingId) return;
+  if (row.classList.contains('hidden')) return;
+  row.classList.add('fade-out');
+  pendingTimers.push(setTimeout(() => {
+    if (lastReadingId !== readingId) return;
+    row.classList.add('hidden');
+    row.classList.remove('fade-out');
+    row.innerHTML = '';
+  }, FADE_DURATION_MS));
+}
+
+function scheduleReveal(cards, positions, readingId) {
+  const shuffleStage = document.getElementById('shuffleStage');
+  const row = document.getElementById('cardsRow');
+
+  shuffleStage.classList.remove('hidden');
+  shuffleStage.classList.add('active');
+  row.classList.remove('fade-out');
+  row.classList.add('hidden');
+  row.innerHTML = '';
+
+  const displayCards = cards;
+  const displayPositions = positions;
+
+  const revealOffsets = displayCards.map((_, i) => i * FLIP_MS_PER_CARD);
+
+  pendingTimers.push(setTimeout(() => {
+    if (lastReadingId !== readingId) return;
+    shuffleStage.classList.remove('active');
+    shuffleStage.classList.add('hidden');
+    renderCards(displayCards, displayPositions);
+
+    revealOffsets.forEach((offsetMs, i) => {
+      pendingTimers.push(setTimeout(() => {
+        if (lastReadingId !== readingId) return;
+        const cardEl = document.querySelectorAll('.card')[i];
+        if (!cardEl) return;
+        cardEl.classList.add('revealed');
+      }, offsetMs));
+    });
+
+    const lastFlipOffset = revealOffsets.length ? revealOffsets[revealOffsets.length - 1] : 0;
+    pendingTimers.push(setTimeout(() => fadeCardsAway(readingId), lastFlipOffset + FADE_AFTER_FINAL_FLIP_MS));
+  }, SHUFFLE_MS));
+}
+
+function connect() {
+  const url = new URL(window.location.href);
+  const channel = url.searchParams.get('channel') || 'default';
+
+  async function poll() {
+    try {
+      const res = await fetch(`/api/state?channel=${encodeURIComponent(channel)}`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json().catch(() => null);
+      if (!data) return;
+      if (data?.type === 'reset') {
+        if (lastReadingId !== null) clearOverlay();
+        return;
+      }
+      if (data?.type === 'state') {
+        const payload = data.payload;
+        if (!payload?.readingId || payload.readingId === lastReadingId) return;
+        for (const id of pendingTimers) clearTimeout(id);
+        pendingTimers = [];
+        lastReadingId = payload.readingId;
+        scheduleReveal(payload.cards || [], payload.positions || [], payload.readingId);
+      }
+    } catch (_) {}
+  }
+
+  poll();
+  setInterval(poll, 1000);
+}
+
+connect();
+</script>
+</body>
+</html>

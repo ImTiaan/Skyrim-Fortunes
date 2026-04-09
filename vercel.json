@@ -1,0 +1,7 @@
+{
+  "routes": [
+    { "src": "/", "dest": "/control.html" },
+    { "src": "/control", "dest": "/control.html" },
+    { "src": "/overlay", "dest": "/overlay.html" }
+  ]
+}
