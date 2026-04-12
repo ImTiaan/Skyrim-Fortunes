@@ -930,10 +930,10 @@ The JSON must match this exact schema:
 }
 
 Rules:
-- "invocation" must be 2-4 sentences about fate and the turning of the cards. Do not describe any physical location, room, building, candles, firelight, weather, or surroundings.
+- "invocation" must be 1-2 short sentences about fate and the turning of the cards. Do not describe any physical location, room, building, candles, firelight, weather, or surroundings.
 - "interpretations" must contain ONLY these keys, exactly as written, and no others: ${labels.map(l => `"${l}"`).join(', ')}.
-- Each interpretation string must be 2-4 sentences and must explicitly address the card in that position label.
-- "prophecy" must be a single sentence closing line.
+- Each interpretation string must be 1-2 short sentences. Be direct, specific, and avoid flowery filler. Explicitly address the card in that position label.
+- "prophecy" must be a single short sentence (max 18 words).
 
 Do not use modern language or mention Tarot by name. Reference the cards as "this card", "the ${cards[0].name}", and so on.`;
 }
